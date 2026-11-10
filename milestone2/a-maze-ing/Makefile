@@ -18,3 +18,32 @@
 # this section.
 
 #installed mypy, flake8, pydantic
+
+install:
+	command -v uv > /dev/null 2>&1 || python -m pipx install uv
+	uv sync
+
+run:
+	uv run python -m src
+
+debug:
+	uv run python -m pdb src config.txt
+
+lint:
+	uv run flake8 . 
+	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs \
+	--check-untyped-defs
+
+clean:
+	find . -path ./.venv -prune -o -type d \
+		\( -name __pycache__ -o -name .mypy_cache \
+		-o -name .pytest_cache -o -name .ruff_cache \
+		-o -name '*.egg-info' \) -exec rm -rf {} +
+	rm -rf build dist
+
+fix:
+	uvx ruff format --line-length 79 src
+	uvx ruff check --fix --select E,W,F src
+
+.PHONY: install run clean lint lint-strict fix debug
+# .SILENT: install run clean lint lint-strict fix debug
